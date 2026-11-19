@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-19T13:46:56Z",
+  "go_version": "go1.27.3",
+  "os": "windows/amd64",
+  "num_cpu": 32,
+  "gomaxprocs": 4,
+  "env": {
+    "GOMAXPROCS": "4"
+  },
+  "args": [
+    "-duration",
+    "20s",
+    "-warmup",
+    "5s",
+    "-cache",
+    "128",
+    "-phases",
+    "10s:rate=10000,cache=64;15s:rate=40000,cache=256",
+    "-controller",
+    "static",
+    "-budget",
+    "410",
+    "-seed",
+    "5",
+    "-out",
+    "C:\\Users\\a1434\\Desktop\\documents\\2026Fall\\CS263\\CS263Project\\results\\week4-controller-pilot\\phase\\static1.2\\rep5.csv"
+  ],
+  "phases": [
+    "10s:rate=10000,req=32,cache=64,work=1,churn=0.05",
+    "15s:rate=40000,req=32,cache=256,work=1,churn=0.05"
+  ],
+  "loop": false,
+  "warmup_sec": 5.0006337,
+  "measured_sec": 23.407055399999997,
+  "completed": 648753,
+  "dropped": 2150,
+  "throughput_rps": 27716.13041083331,
+  "latency_ms": {
+    "p50": 425.983,
+    "p90": 2916.351,
+    "p99": 3407.871,
+    "p999": 3440.639,
+    "max": 4194.303
+  },
+  "service_ms": {
+    "p50": 401.407,
+    "p90": 2883.583,
+    "p99": 3375.103,
+    "p999": 3407.871,
+    "max": 4194.303
+  },
+  "dispatch_lag_ms": {
+    "p50": 6.399,
+    "p90": 37.887,
+    "p99": 102.399,
+    "p999": 159.743,
+    "max": 176.127
+  },
+  "gc_cycles": 210,
+  "gc_cpu_frac": 0.37074109263626326,
+  "gc_busy_frac": 0.5398674476472561,
+  "assist_busy_frac": 0.32648946956744507,
+  "cpu_ms_per_request": 0.10175089903245149,
+  "idle_mark_busy_frac": 0.01670286835108484,
+  "gc_demand_frac": 0.5320513631712356,
+  "demand_cpu_ms_per_request": 0.10005136716130794,
+  "peak_mem_total_mib": 558.4892578125,
+  "mean_mem_total_mib": 470.54895279255317,
+  "peak_heap_live_mib": 371.4372100830078,
+  "final_gogc": "off",
+  "final_memlimit_mib": "410.0",
+  "controller": {
+    "name": "static",
+    "budget_mib": 410,
+    "ceiling_mib": 615,
+    "p99_target_ms": 30,
+    "hooks": 202,
+    "decisions": 131,
+    "changes": 0,
+    "busy_ms": 4271.917,
+    "max_busy_ms": 653.413,
+    "peak_limit_mib": 410
+  }
+}
