@@ -26,6 +26,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -35,7 +36,10 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
+
+	"github.com/AltinaStella/CS263Project/internal/gctune"
 )
 
 type config struct {
@@ -52,6 +56,14 @@ type config struct {
 	out      string
 	summary  string
 	trace    string
+
+	// GC controller (week 4); controller "" = none.
+	controller   string
+	budget       int64 // bytes
+	ceiling      int64 // bytes
+	p99Target    float64
+	ctrlInterval time.Duration
+	ctrlLog      string
 }
 
 func fail(format string, a ...any) {
@@ -64,7 +76,7 @@ func parseFlags() config {
 	var base phase
 	var phases, gogc string
 	var loop bool
-	var memLimitMiB int64
+	var memLimitMiB, budgetMiB, ceilingMiB int64
 	flag.Float64Var(&base.rate, "rate", 2000, "request arrival rate (requests/s, Poisson)")
 	flag.IntVar(&base.reqKiB, "req", 32, "short-lived allocation per request, KiB")
 	flag.IntVar(&base.cacheMiB, "cache", 128, "long-lived cache size, MiB (nominal)")
@@ -84,6 +96,12 @@ func parseFlags() config {
 	flag.StringVar(&c.out, "out", "results/gcserve.csv", "per-interval CSV, '-' for stdout")
 	flag.StringVar(&c.summary, "summary", "", "summary JSON path (default: -out with .json)")
 	flag.StringVar(&c.trace, "trace", "", "write a runtime/trace of the whole run to this file")
+	flag.StringVar(&c.controller, "controller", "", "GC controller: 'v1' (budget + back-off) or 'static' (GOGC=off, limit=budget, via the controller); empty = none")
+	flag.Int64Var(&budgetMiB, "budget", 0, "controller memory budget, MiB")
+	flag.Int64Var(&ceilingMiB, "ceiling", 0, "controller hard memory ceiling, MiB (default 1.5x -budget)")
+	flag.Float64Var(&c.p99Target, "p99target", 30, "controller p99 target, ms (0 = ignore latency)")
+	flag.DurationVar(&c.ctrlInterval, "ctrl-interval", 100*time.Millisecond, "minimum time between controller decisions")
+	flag.StringVar(&c.ctrlLog, "ctrl-log", "", "controller decision CSV (default: ctrl_<out name>.csv next to -out)")
 	flag.Parse()
 
 	if err := base.validate(); err != nil {
@@ -120,6 +138,28 @@ func parseFlags() config {
 	c.memLimit = memLimitMiB << 20
 	if c.summary == "" && c.out != "-" {
 		c.summary = strings.TrimSuffix(c.out, filepath.Ext(c.out)) + ".json"
+	}
+	switch c.controller {
+	case "":
+	case "v1", "static":
+		if budgetMiB <= 0 {
+			fail("-controller needs -budget")
+		}
+		if c.gogc != -2 || c.memLimit > 0 {
+			fail("-controller sets GOGC and the memory limit; do not combine it with -gogc or -memlimit")
+		}
+		if ceilingMiB == 0 {
+			ceilingMiB = budgetMiB * 3 / 2
+		}
+		if ceilingMiB < budgetMiB {
+			fail("-ceiling must be at least -budget")
+		}
+		c.budget, c.ceiling = budgetMiB<<20, ceilingMiB<<20
+		if c.ctrlLog == "" && c.out != "-" {
+			c.ctrlLog = filepath.Join(filepath.Dir(c.out), "ctrl_"+filepath.Base(c.out))
+		}
+	default:
+		fail("unknown -controller %q", c.controller)
 	}
 	return c
 }
@@ -248,6 +288,55 @@ type summary struct {
 	PeakHeapLiveMiB    float64 `json:"peak_heap_live_mib"`
 	FinalGOGC          string  `json:"final_gogc"`
 	FinalLimitMiB      string  `json:"final_memlimit_mib"`
+
+	Controller *controllerSummary `json:"controller,omitempty"`
+}
+
+type controllerSummary struct {
+	Name        string  `json:"name"`
+	BudgetMiB   float64 `json:"budget_mib"`
+	CeilingMiB  float64 `json:"ceiling_mib"`
+	P99TargetMs float64 `json:"p99_target_ms"`
+	Hooks       uint64  `json:"hooks"`
+	Decisions   uint64  `json:"decisions"`
+	Changes     uint64  `json:"changes"`
+	BusyMs      float64 `json:"busy_ms"`     // wall time in the controller, whole run
+	MaxBusyMs   float64 `json:"max_busy_ms"` // longest single wake-up
+	// Highest memory limit set during the measured period.
+	PeakLimitMiB float64 `json:"peak_limit_mib"`
+}
+
+// startController applies the initial settings and starts the controller.
+// p99 is read from the latest CSV interval.
+func startController(c config, p99 *atomic.Uint64) (*gctune.Controller, *os.File) {
+	var pol gctune.Policy
+	init := gctune.Settings{GOGC: gctune.Off, Limit: c.budget}
+	if c.controller == "v1" {
+		bp := &gctune.BudgetPolicy{Budget: c.budget, Ceiling: c.ceiling, P99Target: c.p99Target}
+		pol, init = bp, bp.Initial()
+	} else {
+		pol = gctune.Static(init)
+	}
+	debug.SetGCPercent(init.GOGC)
+	debug.SetMemoryLimit(init.Limit)
+	opt := gctune.Options{
+		Policy:      pol,
+		P99:         func() float64 { return math.Float64frombits(p99.Load()) },
+		MinInterval: c.ctrlInterval,
+	}
+	var lf *os.File
+	if c.ctrlLog != "" {
+		var err error
+		if lf, err = os.Create(c.ctrlLog); err != nil {
+			fail("%v", err)
+		}
+		opt.Log = lf
+	}
+	ctl, err := gctune.Start(opt)
+	if err != nil {
+		fail("%v", err)
+	}
+	return ctl, lf
 }
 
 func main() {
@@ -285,6 +374,15 @@ func main() {
 	s.prefill(&c.sched.phases[0])
 	s.applyPhase(0, &c.sched.phases[0])
 	runtime.GC() // start from a collected heap that holds only the cache
+
+	// lastP99 holds the latest interval p99 (float64 bits) for the controller.
+	var lastP99 atomic.Uint64
+	lastP99.Store(math.Float64bits(math.NaN()))
+	var ctl *gctune.Controller
+	var ctlLog *os.File
+	if c.controller != "" {
+		ctl, ctlLog = startController(c, &lastP99)
+	}
 
 	if c.trace != "" {
 		tf, err := os.Create(c.trace)
@@ -333,7 +431,7 @@ func main() {
 	if c.warmup <= 0 {
 		warm = &prev
 	}
-	var peakMem, sumMem, peakLive float64
+	var peakMem, sumMem, peakLive, peakLimit float64
 	var nIntervals int
 
 	ticker := time.NewTicker(c.interval)
@@ -361,6 +459,9 @@ func main() {
 		dropped := s.dropped.Load()
 		dt := t - prevT
 		p := s.cur.Load()
+		if iv[0].n > 0 {
+			lastP99.Store(math.Float64bits(iv[0].quantileMs(0.99)))
+		}
 
 		cw.Write([]string{
 			f(t, 3), strconv.Itoa(int(s.phaseIdx.Load())), f(p.rate, 0),
@@ -388,6 +489,7 @@ func main() {
 			addAll()
 			peakMem = max(peakMem, cur.memTotal)
 			peakLive = max(peakLive, cur.heapLive)
+			peakLimit = max(peakLimit, cur.memLimit)
 			sumMem += cur.memTotal
 			nIntervals++
 		}
@@ -400,6 +502,23 @@ func main() {
 
 	if warm == nil || nIntervals == 0 {
 		fail("run ended before the warm-up period (%s); no summary written", c.warmup)
+	}
+	var ctlSum *controllerSummary
+	if ctl != nil {
+		st, err := ctl.Stop()
+		if ctlLog != nil {
+			ctlLog.Close()
+		}
+		if err != nil {
+			fail("controller log: %v", err)
+		}
+		ctlSum = &controllerSummary{
+			Name: c.controller, BudgetMiB: float64(c.budget) / mib, CeilingMiB: float64(c.ceiling) / mib,
+			P99TargetMs: c.p99Target, Hooks: st.Hooks, Decisions: st.Decisions, Changes: st.Changes,
+			BusyMs:       float64(st.Busy.Microseconds()) / 1000,
+			MaxBusyMs:    float64(st.MaxBusy.Microseconds()) / 1000,
+			PeakLimitMiB: peakLimit / mib,
+		}
 	}
 	end := prev
 	sum := summary{
@@ -432,6 +551,7 @@ func main() {
 		PeakHeapLiveMiB:    peakLive / mib,
 		FinalGOGC:          gogcString(end.gogc),
 		FinalLimitMiB:      limitString(end.memLimit),
+		Controller:         ctlSum,
 	}
 	sum.ThroughputRPS = frac(float64(total[0].n), sum.MeasuredSec)
 	for _, p := range c.sched.phases {

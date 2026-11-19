@@ -17,7 +17,8 @@ Flags are merged as common < workload < config and passed as -key value
 
 Memory budgets relative to each workload: give a workload "live_mib" (its
 measured peak live heap) and a config "memlimit_x" (e.g. 1.5); the runner then
-passes -memlimit round(memlimit_x * live_mib). Neither key reaches gcserve.
+passes -memlimit round(memlimit_x * live_mib). A controller config uses
+"budget_x" the same way for -budget. None of these keys reaches gcserve.
     results/<name>/<workload>/<config>/rep<k>.{csv,json,log}
 and results/<name>/run_info.json records the machine, toolchain, git commit,
 and the matrix itself.
@@ -41,18 +42,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXE = ROOT / "bin" / ("gcserve.exe" if os.name == "nt" else "gcserve")
 RESERVED = {"out", "summary", "seed"}  # set by the runner
-META = {"live_mib", "memlimit_x"}  # runner-only keys, resolved in run_flags
+META = {"live_mib", "memlimit_x", "budget_x"}  # runner-only keys, resolved in run_flags
 
 
 def run_flags(m, w, c):
     """Merge common < workload < config flags and resolve relative memory budgets."""
     flags = {**m.get("common", {}), **m["workloads"][w], **m["configs"][c]}
-    x = flags.get("memlimit_x")
-    if x is not None:
+    for key, flag in (("memlimit_x", "memlimit"), ("budget_x", "budget")):
+        x = flags.get(key)
+        if x is None:
+            continue
         live = flags.get("live_mib")
         if live is None:
-            sys.exit(f"config {c} uses memlimit_x but workload {w} has no live_mib")
-        flags["memlimit"] = round(float(x) * float(live))
+            sys.exit(f"config {c} uses {key} but workload {w} has no live_mib")
+        flags[flag] = round(float(x) * float(live))
     return {k: v for k, v in flags.items() if k not in META}
 
 
@@ -131,7 +134,7 @@ def main():
         "started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "go_version": sh("go", "version"),
         "git_commit": sh("git", "rev-parse", "HEAD"),
-        "git_dirty": bool(sh("git", "status", "--porcelain", "--", "cmd", "scripts", "go.mod")),
+        "git_dirty": bool(sh("git", "status", "--porcelain", "--", "cmd", "internal", "scripts", "go.mod")),
         "os": platform.platform(),
         "cpu": cpu_model(),
         "logical_cpus": os.cpu_count(),
@@ -140,7 +143,7 @@ def main():
         "matrix": m,
     }
     if info["git_dirty"]:
-        print("warning: uncommitted changes in cmd/ or scripts/; results may not be reproducible")
+        print("warning: uncommitted changes in cmd/, internal/ or scripts/; results may not be reproducible")
     info_path = out / "run_info.json"
     if not info_path.exists():
         info_path.write_text(json.dumps(info, indent=2) + "\n")
