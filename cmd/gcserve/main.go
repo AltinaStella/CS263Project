@@ -96,7 +96,7 @@ func parseFlags() config {
 	flag.StringVar(&c.out, "out", "results/gcserve.csv", "per-interval CSV, '-' for stdout")
 	flag.StringVar(&c.summary, "summary", "", "summary JSON path (default: -out with .json)")
 	flag.StringVar(&c.trace, "trace", "", "write a runtime/trace of the whole run to this file")
-	flag.StringVar(&c.controller, "controller", "", "GC controller: 'v1' (budget + back-off) or 'static' (GOGC=off, limit=budget, via the controller); empty = none")
+	flag.StringVar(&c.controller, "controller", "", "GC controller: 'v1' (budget + back-off), 'v2' (v1 with a floor, see gctune.SearchPolicy) or 'static' (GOGC=off, limit=budget, via the controller); empty = none")
 	flag.Int64Var(&budgetMiB, "budget", 0, "controller memory budget, MiB")
 	flag.Int64Var(&ceilingMiB, "ceiling", 0, "controller hard memory ceiling, MiB (default 1.5x -budget)")
 	flag.Float64Var(&c.p99Target, "p99target", 30, "controller p99 target, ms (0 = ignore latency)")
@@ -141,7 +141,7 @@ func parseFlags() config {
 	}
 	switch c.controller {
 	case "":
-	case "v1", "static":
+	case "v1", "v2", "static":
 		if budgetMiB <= 0 {
 			fail("-controller needs -budget")
 		}
@@ -311,10 +311,14 @@ type controllerSummary struct {
 func startController(c config, p99 *atomic.Uint64) (*gctune.Controller, *os.File) {
 	var pol gctune.Policy
 	init := gctune.Settings{GOGC: gctune.Off, Limit: c.budget}
-	if c.controller == "v1" {
+	switch c.controller {
+	case "v1":
 		bp := &gctune.BudgetPolicy{Budget: c.budget, Ceiling: c.ceiling, P99Target: c.p99Target}
 		pol, init = bp, bp.Initial()
-	} else {
+	case "v2":
+		sp := &gctune.SearchPolicy{Budget: c.budget, Ceiling: c.ceiling, P99Target: c.p99Target}
+		pol, init = sp, sp.Initial()
+	default:
 		pol = gctune.Static(init)
 	}
 	debug.SetGCPercent(init.GOGC)
