@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-23T17:40:35Z",
+  "go_version": "go1.27.3",
+  "os": "windows/amd64",
+  "num_cpu": 32,
+  "gomaxprocs": 4,
+  "env": {
+    "GOMAXPROCS": "4"
+  },
+  "args": [
+    "-duration",
+    "20s",
+    "-warmup",
+    "5s",
+    "-cache",
+    "128",
+    "-phases",
+    "10s:rate=10000,cache=64;15s:rate=40000,cache=256",
+    "-controller",
+    "static",
+    "-budget",
+    "410",
+    "-seed",
+    "3",
+    "-out",
+    "C:\\Users\\a1434\\Desktop\\documents\\2026Fall\\CS263\\CS263Project\\results\\week4-controller\\phase\\static1.2\\rep3.csv"
+  ],
+  "phases": [
+    "10s:rate=10000,req=32,cache=64,work=1,churn=0.05",
+    "15s:rate=40000,req=32,cache=256,work=1,churn=0.05"
+  ],
+  "loop": false,
+  "warmup_sec": 5.0004496,
+  "measured_sec": 20.090926800000002,
+  "completed": 648997,
+  "dropped": 0,
+  "throughput_rps": 32302.989626143077,
+  "latency_ms": {
+    "p50": 20.991,
+    "p90": 90.111,
+    "p99": 133.119,
+    "p999": 200.703,
+    "max": 1040.383
+  },
+  "service_ms": {
+    "p50": 10.495,
+    "p90": 78.847,
+    "p99": 122.879,
+    "p999": 184.319,
+    "max": 991.231
+  },
+  "dispatch_lag_ms": {
+    "p50": 3.839,
+    "p90": 18.175,
+    "p99": 53.247,
+    "p999": 84.991,
+    "max": 96.255
+  },
+  "gc_cycles": 214,
+  "gc_cpu_frac": 0.3343199120825487,
+  "gc_busy_frac": 0.5519208130794204,
+  "assist_busy_frac": 0.3187507256801101,
+  "cpu_ms_per_request": 0.07715421658343567,
+  "idle_mark_busy_frac": 0.03605880863781622,
+  "gc_demand_frac": 0.5351592079104108,
+  "demand_cpu_ms_per_request": 0.07437212745205295,
+  "peak_mem_total_mib": 530.1689453125,
+  "mean_mem_total_mib": 454.4678448932927,
+  "peak_heap_live_mib": 378.94351959228516,
+  "final_gogc": "off",
+  "final_memlimit_mib": "410.0",
+  "controller": {
+    "name": "static",
+    "budget_mib": 410,
+    "ceiling_mib": 615,
+    "p99_target_ms": 30,
+    "hooks": 213,
+    "decisions": 119,
+    "changes": 0,
+    "busy_ms": 2413.774,
+    "max_busy_ms": 229.849,
+    "peak_limit_mib": 410
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-23T18:03:55Z",
+  "go_version": "go1.27.3",
+  "os": "windows/amd64",
+  "num_cpu": 32,
+  "gomaxprocs": 4,
+  "env": {
+    "GOMAXPROCS": "4"
+  },
+  "args": [
+    "-duration",
+    "20s",
+    "-warmup",
+    "5s",
+    "-cache",
+    "128",
+    "-phases",
+    "10s:rate=10000,cache=64;15s:rate=40000,cache=256",
+    "-controller",
+    "static",
+    "-budget",
+    "410",
+    "-seed",
+    "6",
+    "-out",
+    "C:\\Users\\a1434\\Desktop\\documents\\2026Fall\\CS263\\CS263Project\\results\\week4-controller\\phase\\static1.2\\rep6.csv"
+  ],
+  "phases": [
+    "10s:rate=10000,req=32,cache=64,work=1,churn=0.05",
+    "15s:rate=40000,req=32,cache=256,work=1,churn=0.05"
+  ],
+  "loop": false,
+  "warmup_sec": 5.0002053,
+  "measured_sec": 21.9477105,
+  "completed": 650007,
+  "dropped": 0,
+  "throughput_rps": 29616.16429194289,
+  "latency_ms": {
+    "p50": 255.999,
+    "p90": 1638.399,
+    "p99": 1916.927,
+    "p999": 1966.079,
+    "max": 3244.031
+  },
+  "service_ms": {
+    "p50": 229.375,
+    "p90": 1622.015,
+    "p99": 1916.927,
+    "p999": 1949.695,
+    "max": 3244.031
+  },
+  "dispatch_lag_ms": {
+    "p50": 5.759,
+    "p90": 27.903,
+    "p99": 97.279,
+    "p999": 186.367,
+    "max": 202.751
+  },
+  "gc_cycles": 210,
+  "gc_cpu_frac": 0.36414128122107514,
+  "gc_busy_frac": 0.5459961432943837,
+  "assist_busy_frac": 0.3313996034097578,
+  "cpu_ms_per_request": 0.09273769636326994,
+  "idle_mark_busy_frac": 0.01695819053992495,
+  "gc_demand_frac": 0.5381642445554041,
+  "demand_cpu_ms_per_request": 0.09116503283810788,
+  "peak_mem_total_mib": 550.4267578125,
+  "mean_mem_total_mib": 453.06782670454544,
+  "peak_heap_live_mib": 377.47830963134766,
+  "final_gogc": "off",
+  "final_memlimit_mib": "410.0",
+  "controller": {
+    "name": "static",
+    "budget_mib": 410,
+    "ceiling_mib": 615,
+    "p99_target_ms": 30,
+    "hooks": 200,
+    "decisions": 123,
+    "changes": 0,
+    "busy_ms": 4086.734,
+    "max_busy_ms": 430.706,
+    "peak_limit_mib": 410
+  }
+}

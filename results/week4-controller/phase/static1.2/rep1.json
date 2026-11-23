@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-23T17:15:49Z",
+  "go_version": "go1.27.3",
+  "os": "windows/amd64",
+  "num_cpu": 32,
+  "gomaxprocs": 4,
+  "env": {
+    "GOMAXPROCS": "4"
+  },
+  "args": [
+    "-duration",
+    "20s",
+    "-warmup",
+    "5s",
+    "-cache",
+    "128",
+    "-phases",
+    "10s:rate=10000,cache=64;15s:rate=40000,cache=256",
+    "-controller",
+    "static",
+    "-budget",
+    "410",
+    "-seed",
+    "1",
+    "-out",
+    "C:\\Users\\a1434\\Desktop\\documents\\2026Fall\\CS263\\CS263Project\\results\\week4-controller\\phase\\static1.2\\rep1.csv"
+  ],
+  "phases": [
+    "10s:rate=10000,req=32,cache=64,work=1,churn=0.05",
+    "15s:rate=40000,req=32,cache=256,work=1,churn=0.05"
+  ],
+  "loop": false,
+  "warmup_sec": 5.0006029,
+  "measured_sec": 20.8183755,
+  "completed": 650150,
+  "dropped": 0,
+  "throughput_rps": 31229.622119170635,
+  "latency_ms": {
+    "p50": 137.215,
+    "p90": 778.239,
+    "p99": 819.199,
+    "p999": 843.775,
+    "max": 1835.007
+  },
+  "service_ms": {
+    "p50": 124.927,
+    "p90": 753.663,
+    "p99": 811.007,
+    "p999": 827.391,
+    "max": 1818.623
+  },
+  "dispatch_lag_ms": {
+    "p50": 5.247,
+    "p90": 35.839,
+    "p99": 83.967,
+    "p999": 100.351,
+    "max": 108.543
+  },
+  "gc_cycles": 209,
+  "gc_cpu_frac": 0.3497037380886721,
+  "gc_busy_frac": 0.5438023427725559,
+  "assist_busy_frac": 0.325336193843187,
+  "cpu_ms_per_request": 0.08490225932477119,
+  "idle_mark_busy_frac": 0.022035453667113486,
+  "gc_demand_frac": 0.5335233174473788,
+  "demand_cpu_ms_per_request": 0.08303139952318694,
+  "peak_mem_total_mib": 575.1064453125,
+  "mean_mem_total_mib": 457.3208472842262,
+  "peak_heap_live_mib": 396.41551971435547,
+  "final_gogc": "off",
+  "final_memlimit_mib": "410.0",
+  "controller": {
+    "name": "static",
+    "budget_mib": 410,
+    "ceiling_mib": 615,
+    "p99_target_ms": 30,
+    "hooks": 211,
+    "decisions": 118,
+    "changes": 0,
+    "busy_ms": 2386.814,
+    "max_busy_ms": 210.111,
+    "peak_limit_mib": 410
+  }
+}

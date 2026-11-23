@@ -1,7 +1,7 @@
-"""Analyze the week 4 controller pilot (after scripts/aggregate.py).
+"""Analyze a week 4 controller matrix (after scripts/aggregate.py).
 
 Usage:
-    python scripts/analyze_controller.py results/week4-controller-pilot
+    python scripts/analyze_controller.py results/week4-controller
 
 Writes to the results directory:
     controller_table.csv   median p99, drops, memory, assists per workload/config
@@ -17,11 +17,11 @@ import pandas as pd
 
 COLS = ["p99_ms", "p999_ms", "dropped", "peak_mem_total_mib", "mean_mem_total_mib",
         "assist_busy_frac", "gc_demand_frac", "demand_cpu_ms_per_request"]
-TIMELINE = ["off-lim1.2", "off-lim1.8", "v1-1.2", "off-lim1.5", "v1-1.5"]
+TIMELINE = ["off-lim1.2", "off-lim1.5", "off-lim1.8", "v1-1.2", "v1-1.5", "v2-1.2", "v2-1.5"]
 
 
 def main():
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else "results/week4-controller-pilot")
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else "results/week4-controller")
     s = pd.read_csv(root / "summary.csv")
     t = s[s.metric.isin(COLS)].pivot_table(index=["workload", "config"], columns="metric", values="median")
     t = t[[c for c in COLS if c in t.columns]].round(3)

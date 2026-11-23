@@ -1,0 +1,22 @@
+{
+  "name": "week4-controller",
+  "reps": 6,
+  "gomaxprocs": 4,
+  "cooldown": 2,
+  "common": {"duration": "20s", "warmup": "5s", "cache": 128},
+  "workloads": {
+    "steady-med": {"rate": 30000, "live_mib": 160},
+    "steady-high": {"rate": 50000, "live_mib": 194},
+    "phase": {"phases": "10s:rate=10000,cache=64;15s:rate=40000,cache=256", "live_mib": 342}
+  },
+  "configs": {
+    "lim1.5": {"memlimit_x": 1.5},
+    "off-lim1.2": {"gogc": "off", "memlimit_x": 1.2},
+    "off-lim1.5": {"gogc": "off", "memlimit_x": 1.5},
+    "off-lim1.8": {"gogc": "off", "memlimit_x": 1.8},
+    "static1.2": {"controller": "static", "budget_x": 1.2},
+    "v1-1.2": {"controller": "v1", "budget_x": 1.2},
+    "v2-1.2": {"controller": "v2", "budget_x": 1.2},
+    "v2-1.5": {"controller": "v2", "budget_x": 1.5}
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-23T18:02:14Z",
+  "go_version": "go1.27.3",
+  "os": "windows/amd64",
+  "num_cpu": 32,
+  "gomaxprocs": 4,
+  "env": {
+    "GOMAXPROCS": "4"
+  },
+  "args": [
+    "-duration",
+    "20s",
+    "-warmup",
+    "5s",
+    "-cache",
+    "128",
+    "-phases",
+    "10s:rate=10000,cache=64;15s:rate=40000,cache=256",
+    "-controller",
+    "static",
+    "-budget",
+    "410",
+    "-seed",
+    "5",
+    "-out",
+    "C:\\Users\\a1434\\Desktop\\documents\\2026Fall\\CS263\\CS263Project\\results\\week4-controller\\phase\\static1.2\\rep5.csv"
+  ],
+  "phases": [
+    "10s:rate=10000,req=32,cache=64,work=1,churn=0.05",
+    "15s:rate=40000,req=32,cache=256,work=1,churn=0.05"
+  ],
+  "loop": false,
+  "warmup_sec": 5.0009958,
+  "measured_sec": 20.000622900000003,
+  "completed": 650905,
+  "dropped": 0,
+  "throughput_rps": 32544.236409757013,
+  "latency_ms": {
+    "p50": 14.079,
+    "p90": 59.391,
+    "p99": 98.303,
+    "p999": 155.647,
+    "max": 950.271
+  },
+  "service_ms": {
+    "p50": 5.247,
+    "p90": 49.151,
+    "p99": 92.159,
+    "p999": 139.263,
+    "max": 942.079
+  },
+  "dispatch_lag_ms": {
+    "p50": 3.359,
+    "p90": 15.871,
+    "p99": 36.863,
+    "p999": 61.439,
+    "max": 75.775
+  },
+  "gc_cycles": 227,
+  "gc_cpu_frac": 0.3393681958889187,
+  "gc_busy_frac": 0.5641501377030227,
+  "assist_busy_frac": 0.30570414321965755,
+  "cpu_ms_per_request": 0.07622223703919928,
+  "idle_mark_busy_frac": 0.06474798382838041,
+  "gc_demand_frac": 0.5339760248995834,
+  "demand_cpu_ms_per_request": 0.07128700086802223,
+  "peak_mem_total_mib": 521.6689453125,
+  "mean_mem_total_mib": 442.616259765625,
+  "peak_heap_live_mib": 364.7614517211914,
+  "final_gogc": "off",
+  "final_memlimit_mib": "410.0",
+  "controller": {
+    "name": "static",
+    "budget_mib": 410,
+    "ceiling_mib": 615,
+    "p99_target_ms": 30,
+    "hooks": 227,
+    "decisions": 122,
+    "changes": 0,
+    "busy_ms": 2157.188,
+    "max_busy_ms": 156.351,
+    "peak_limit_mib": 410
+  }
+}
