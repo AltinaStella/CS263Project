@@ -34,6 +34,8 @@ results/         experiment outputs (CSV, figures, run metadata)
 
 ## Quick start
 
+Step-by-step build, quick demo, and reproduction of every result: [REPRODUCE.md](REPRODUCE.md).
+
 Experiments use Go 1.27.3 (pinned by the `toolchain` line in `go.mod`; any Go 1.21+
 fetches it automatically). The sweep script fixes `GOMAXPROCS=4` by default.
 
