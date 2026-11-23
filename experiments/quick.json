@@ -1,0 +1,16 @@
+{
+  "name": "quick",
+  "reps": 1,
+  "gomaxprocs": 4,
+  "cooldown": 1,
+  "common": {"duration": "20s", "warmup": "5s", "cache": 128},
+  "workloads": {
+    "steady-high": {"rate": 50000, "live_mib": 194}
+  },
+  "configs": {
+    "default": {},
+    "off-lim1.5": {"gogc": "off", "memlimit_x": 1.5},
+    "off-lim1.2": {"gogc": "off", "memlimit_x": 1.2},
+    "v2-1.2": {"controller": "v2", "budget_x": 1.2}
+  }
+}
