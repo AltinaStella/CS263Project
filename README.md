@@ -92,3 +92,31 @@ GOMAXPROCS=4 go run ./cmd/gcserve -rate 50000 -controller v2 -budget 233 -ceilin
 
 Matrix files live in `experiments/`; see the docstring of `scripts/run_matrix.py`
 for the format.
+
+## Acknowledgments and AI use
+
+This project was done with an AI coding assistant (the Codex desktop app), used
+throughout the quarter.
+
+- **Planning and design:** the assistant drafted the weekly plans, the experiment
+  design (research questions, metrics, repetition and CI method), and the
+  controller policy designs. I chose the topic, reviewed and approved each plan,
+  and decided the open questions along the way (for example staying on one
+  Windows machine, keeping requests small, and running 6 repetitions).
+- **Code:** the assistant wrote most of the code in `cmd/gcprobe`, `cmd/gcserve`,
+  `internal/gctune`, and `scripts/`, from my requests and with my review.
+- **Experiments and analysis:** the assistant ran the experiment matrices and
+  drafted the analysis, the weekly progress notes and the final report; I
+  reviewed the results and the conclusions.
+- **Reading:** I read the papers and posts in `readings/`. The reflections in
+  `docs/reading-log.md` were written by the assistant at my request after I
+  had read them.
+
+Techniques from prior work are credited where they are used: the per-GC-cycle
+finalizer hook follows Uber's GOGCTuner
+(<https://www.uber.com/blog/how-we-saved-70k-cores-across-30-mission-critical-services/>,
+<https://github.com/cch123/gogctuner>); no code was copied from it.
+
+## License
+
+MIT; see [LICENSE](LICENSE).
