@@ -65,7 +65,7 @@ committed one first.
 | 3 | `experiments/baseline-livecal.json` | 15 | 6 min | peak live heap per workload (`peak_heap_live_mib`) | week3-progress.md |
 | 3 | `experiments/baseline.json` | 240 | 100 min | `aggregate.py`, then `analyze_baseline.py results/week3-baseline` | week3-progress.md |
 | 4 | `experiments/controller.json` | 144 | 60 min | `aggregate.py`, then `analyze_controller.py results/week4-controller` | week4-progress.md |
-| 5 | `experiments/final.json` | 240 | 100 min | `aggregate.py`, then `analyze_controller.py results/final` | final report |
+| 5 | `experiments/final.json` | 240 | 100 min | `aggregate.py`, then `analyze_controller.py results/final` | [final-report.md](docs/final-report.md) |
 
 Example for week 4:
 

@@ -14,10 +14,28 @@ This project investigates whether adaptive garbage collection tuning can improve
 | 2 | Workload implementation | Done |
 | 3 | Baseline evaluation (default and fixed GC configurations) | Done |
 | 4 | Adaptive controller implementation | Done |
-| 5 | Comparative evaluation, analysis, and final report | In progress |
+| 5 | Comparative evaluation, analysis, and final report | Done |
+
+**Final report: [docs/final-report.md](docs/final-report.md).**
 
 Weekly progress notes are in [`docs/`](docs/). Week 1: [progress](docs/week1-progress.md),
 [reading list](readings/README.md), [reading log](docs/reading-log.md). Week 2: [progress](docs/week2-progress.md). Week 3: [progress](docs/week3-progress.md). Week 4: [progress](docs/week4-progress.md).
+
+## Results in brief
+
+From the final evaluation (`results/final/`: 5 workloads x 8 configs x 6 runs,
+GOMAXPROCS = 4):
+
+- Without a memory budget, GOGC = 400 gives the lowest p99, at 4-5x the live heap.
+- With a budget, `GOGC=off` + `GOMEMLIMIT` at 1.5x the live heap is a strong
+  fixed setting; the adaptive controller does not beat it.
+- At a tight 1.2x limit the GC hits its ~50% CPU cap and p99 can collapse
+  (worst run 1.3 s at 50k req/s, up to 2.6 s median in week 3). The controller
+  (`internal/gctune`, policies v1/v2) starting from the same budget avoided the
+  collapse in every run (worst p99 21.5 ms on 12/4), for 0-60 MiB more memory.
+- Controller overhead: 11-34 us per decision, a few ms per 20 s run.
+- Much of the p99 is not GC pauses but GC mark workers taking CPU from the
+  load generator and request goroutines (shown with `runtime/trace`).
 
 ## Repository layout
 

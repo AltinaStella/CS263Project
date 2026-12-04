@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-04T21:11:53Z",
+  "go_version": "go1.27.3",
+  "os": "windows/amd64",
+  "num_cpu": 32,
+  "gomaxprocs": 4,
+  "env": {
+    "GOMAXPROCS": "4"
+  },
+  "args": [
+    "-duration",
+    "20s",
+    "-warmup",
+    "5s",
+    "-cache",
+    "128",
+    "-phases",
+    "4s:rate=10000;1s:rate=50000",
+    "-loop",
+    "-memlimit",
+    "267",
+    "-seed",
+    "5",
+    "-out",
+    "C:\\Users\\a1434\\Desktop\\documents\\2026Fall\\CS263\\CS263Project\\results\\final\\bursty\\lim1.5\\rep5.csv"
+  ],
+  "phases": [
+    "4s:rate=10000,req=32,cache=128,work=1,churn=0.05",
+    "1s:rate=50000,req=32,cache=128,work=1,churn=0.05"
+  ],
+  "loop": true,
+  "warmup_sec": 5.0039506,
+  "measured_sec": 14.9962324,
+  "completed": 271622,
+  "dropped": 0,
+  "throughput_rps": 18112.682756236827,
+  "latency_ms": {
+    "p50": 0.447,
+    "p90": 5.759,
+    "p99": 15.103,
+    "p999": 23.295,
+    "max": 54.783
+  },
+  "service_ms": {
+    "p50": 0,
+    "p90": 2.047,
+    "p99": 8.063,
+    "p999": 20.991,
+    "max": 54.271
+  },
+  "dispatch_lag_ms": {
+    "p50": 0.415,
+    "p90": 2.751,
+    "p99": 11.391,
+    "p999": 16.127,
+    "max": 20.479
+  },
+  "gc_cycles": 108,
+  "gc_cpu_frac": 0.09723531789274227,
+  "gc_busy_frac": 0.659885519462729,
+  "assist_busy_frac": 0.1276944569658576,
+  "cpu_ms_per_request": 0.032653734601762775,
+  "idle_mark_busy_frac": 0.340905271629056,
+  "gc_demand_frac": 0.48396722671729253,
+  "demand_cpu_ms_per_request": 0.021521904337645736,
+  "peak_mem_total_mib": 264.2109375,
+  "mean_mem_total_mib": 260.3442708333333,
+  "peak_heap_live_mib": 165.8522720336914,
+  "final_gogc": "100",
+  "final_memlimit_mib": "267.0"
+}

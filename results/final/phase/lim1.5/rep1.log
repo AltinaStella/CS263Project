@@ -1,0 +1,1 @@
+gcserve: go1.27.3 GOMAXPROCS=4 | 32507 req/s, dropped 0 | p50 0.43 p99 16.64 p99.9 26.11 max 34.81 ms | svc p50 0.00 p99 5.70 | lag p50 0.42 p99 15.10 | gc 165 cycles, gc_busy 0.697 (idle mark 0.477, demand 0.421), assist_busy 0.023, 0.0300 cpu-ms/req (demand 0.0157) | peak mem 487.2 MiB, live 296.8 MiB
